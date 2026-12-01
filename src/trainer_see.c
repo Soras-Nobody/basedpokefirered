@@ -584,13 +584,13 @@ static const struct SpriteFrameImage sSpriteImages_Emoticons[] =
     overworld_frame(sGfx_Emoticons, 2, 2, 1),
     overworld_frame(sGfx_Emoticons, 2, 2, 2),
 
-    overworld_frame(sGfx_Emoticons, 2, 2, 6),
-    overworld_frame(sGfx_Emoticons, 2, 2, 7),
-    overworld_frame(sGfx_Emoticons, 2, 2, 8),
-
     overworld_frame(sGfx_Emoticons, 2, 2, 3),
     overworld_frame(sGfx_Emoticons, 2, 2, 4),
     overworld_frame(sGfx_Emoticons, 2, 2, 5),
+
+    overworld_frame(sGfx_Emoticons, 2, 2, 6),
+    overworld_frame(sGfx_Emoticons, 2, 2, 7),
+    overworld_frame(sGfx_Emoticons, 2, 2, 8),
 
     overworld_frame(sGfx_Emoticons, 2, 2,  9),
     overworld_frame(sGfx_Emoticons, 2, 2, 10),
@@ -599,6 +599,13 @@ static const struct SpriteFrameImage sSpriteImages_Emoticons[] =
     overworld_frame(sGfx_Emoticons, 2, 2, 12),
     overworld_frame(sGfx_Emoticons, 2, 2, 13),
     overworld_frame(sGfx_Emoticons, 2, 2, 14),
+
+    overworld_frame(sGfx_Emoticons, 2, 2, 15),
+    overworld_frame(sGfx_Emoticons, 2, 2, 16),
+    overworld_frame(sGfx_Emoticons, 2, 2, 17),
+    overworld_frame(sGfx_Emoticons, 2, 2, 18),
+    overworld_frame(sGfx_Emoticons, 2, 2, 19),
+    overworld_frame(sGfx_Emoticons, 2, 2, 20),
 };
 
 static const union AnimCmd sAnimCmd_ExclamationMark1[] = {
@@ -609,16 +616,16 @@ static const union AnimCmd sAnimCmd_ExclamationMark1[] = {
 };
 
 static const union AnimCmd sAnimCmd_DoubleExclMark[] = {
-    ANIMCMD_FRAME( 6,  4),
-    ANIMCMD_FRAME( 7,  4),
-    ANIMCMD_FRAME( 8, 52),
+    ANIMCMD_FRAME( 3,  4),
+    ANIMCMD_FRAME( 4,  4),
+    ANIMCMD_FRAME( 5, 52),
     ANIMCMD_END
 };
 
 static const union AnimCmd sAnimCmd_X[] = {
-    ANIMCMD_FRAME( 3,  4),
-    ANIMCMD_FRAME( 4,  4),
-    ANIMCMD_FRAME( 5, 52),
+    ANIMCMD_FRAME( 6,  4),
+    ANIMCMD_FRAME( 7,  4),
+    ANIMCMD_FRAME( 8, 52),
     ANIMCMD_END
 };
 
@@ -636,12 +643,24 @@ static const union AnimCmd sAnimCmd_QuestionMark[] = {
     ANIMCMD_END
 };
 
+static const union AnimCmd sAnimCmd_Ellipsis[] = {
+    ANIMCMD_FRAME(15,  4),
+    ANIMCMD_FRAME(16,  4),
+    ANIMCMD_FRAME(17,  20),
+    ANIMCMD_FRAME(18,  4),
+    ANIMCMD_FRAME(19,  4),
+    ANIMCMD_FRAME(20,  4),
+    ANIMCMD_FRAME(17,  20),
+    ANIMCMD_END
+};
+
 static const union AnimCmd *const sSpriteAnimTable_Emoticons[] = {
     sAnimCmd_ExclamationMark1,
     sAnimCmd_DoubleExclMark,
     sAnimCmd_X,
     sAnimCmd_SmileyFace,
-    sAnimCmd_QuestionMark
+    sAnimCmd_QuestionMark,
+    sAnimCmd_Ellipsis
 };
 
 static const struct SpriteTemplate sSpriteTemplate_Emoticons = {
@@ -700,6 +719,16 @@ u8 FldEff_QuestionMarkIcon(void)
 
     if (spriteId != MAX_SPRITES)
         SetIconSpriteData(&gSprites[spriteId], FLDEFF_QUESTION_MARK_ICON, 4);
+
+    return 0;
+}
+
+u8 FldEff_EllipsisIcon(void)
+{
+    u8 spriteId = CreateSpriteAtEnd(&sSpriteTemplate_Emoticons, 0, 0, 0x52);
+
+    if (spriteId != MAX_SPRITES)
+        SetIconSpriteData(&gSprites[spriteId], FLDEFF_ELLIPSIS_ICON, 5);
 
     return 0;
 }

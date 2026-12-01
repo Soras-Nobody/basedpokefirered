@@ -161,6 +161,7 @@ static bool8 MovementAction_EmoteQuestionMark_Step0(struct ObjectEvent *, struct
 static bool8 MovementAction_EmoteX_Step0(struct ObjectEvent *, struct Sprite *);
 static bool8 MovementAction_EmoteDoubleExclamationMark_Step0(struct ObjectEvent *, struct Sprite *);
 static bool8 MovementAction_EmoteSmile_Step0(struct ObjectEvent *, struct Sprite *);
+static bool8 MovementAction_EmoteEllipsis_Step0(struct ObjectEvent *, struct Sprite *);
 static bool8 MovementAction_RevealTrainer_Step0(struct ObjectEvent *, struct Sprite *);
 static bool8 MovementAction_RevealTrainer_Step1(struct ObjectEvent *, struct Sprite *);
 static bool8 MovementAction_RockSmashBreak_Step0(struct ObjectEvent *, struct Sprite *);
@@ -390,6 +391,7 @@ static bool8 (*const sMovementActionFuncs_EmoteQuestionMark[])(struct ObjectEven
 static bool8 (*const sMovementActionFuncs_EmoteX[])(struct ObjectEvent *, struct Sprite *);
 static bool8 (*const sMovementActionFuncs_EmoteDoubleExclMark[])(struct ObjectEvent *, struct Sprite *);
 static bool8 (*const sMovementActionFuncs_EmoteSmile[])(struct ObjectEvent *, struct Sprite *);
+static bool8 (*const sMovementActionFuncs_EmoteEllipsis[])(struct ObjectEvent *, struct Sprite *);
 static bool8 (*const sMovementActionFuncs_RevealTrainer[])(struct ObjectEvent *, struct Sprite *);
 static bool8 (*const sMovementActionFuncs_RockSmashBreak[])(struct ObjectEvent *, struct Sprite *);
 static bool8 (*const sMovementActionFuncs_CutTree[])(struct ObjectEvent *, struct Sprite *);
@@ -633,6 +635,7 @@ static bool8 (*const *const sMovementActionFuncs[])(struct ObjectEvent *, struct
     [MOVEMENT_ACTION_JUMP_SPECIAL_WITH_EFFECT_UP]        = sMovementActionFuncs_JumpSpecialWithEffectUp,
     [MOVEMENT_ACTION_JUMP_SPECIAL_WITH_EFFECT_LEFT]      = sMovementActionFuncs_JumpSpecialWithEffectLeft,
     [MOVEMENT_ACTION_JUMP_SPECIAL_WITH_EFFECT_RIGHT]     = sMovementActionFuncs_JumpSpecialWithEffectRight,
+    [MOVEMENT_ACTION_EMOTE_ELLIPSIS]                     = sMovementActionFuncs_EmoteEllipsis,
 };
 
 static bool8 (*const sMovementActionFuncs_FaceDown[])(struct ObjectEvent *, struct Sprite *) = {
@@ -1318,6 +1321,11 @@ static bool8 (*const sMovementActionFuncs_EmoteDoubleExclMark[])(struct ObjectEv
 
 static bool8 (*const sMovementActionFuncs_EmoteSmile[])(struct ObjectEvent *, struct Sprite *) = {
     MovementAction_EmoteSmile_Step0,
+    MovementAction_Finish,
+};
+
+static bool8 (*const sMovementActionFuncs_EmoteEllipsis[])(struct ObjectEvent *, struct Sprite *) = {
+    MovementAction_EmoteEllipsis_Step0,
     MovementAction_Finish,
 };
 
