@@ -12,8 +12,6 @@ typedef struct _SloopSvc47Params {
     u8 HostRfuUsername[RFU_USER_NAME_LENGTH];
 } SloopSvc47Params;
 
-static u8 sBadWordAsciiString[256];
-
 COMMON_DATA SloopSvc47Params gSvc47Params = {0};
 COMMON_DATA struct RfuLinkStatus *gSloopRfuLinkStatus = NULL;
 
@@ -188,31 +186,6 @@ u32 svc_CommsAllowedByParentalControls(void) {
         :
         : SLOOP_SVC_CLOBBERS
     );
-    return ret;
-}
-
-static inline u32 call_svc_BadWordCheck(u8* string, int arg2) {
-    u32 ret;
-    asm volatile(
-        "movs r0, %1\n"
-        "movs r1, %2\n"
-        "swi 0x4d\n"
-        "movs %0, r0\n"
-        : "=l" (ret)
-        : "l" (string), "l" (arg2)
-        : SLOOP_SVC_CLOBBERS
-    );
-    return ret;
-}
-// Called by naming screen MainState_PressedOKButton,
-// ChatEntryRoutine_SendMessage and union room RegisterTextAtRow.
-// This does the bad word checks.
-// The text buffer passed in is sanitised, and zero returned if sanitisation occured(?)/badwords present(?)
-u32 svc_BadWordCheck(u8* str) {
-    u32 ret;
-    PkmnStrToASCII((u8*)sBadWordAsciiString, str);
-    ret = call_svc_BadWordCheck((u8*)sBadWordAsciiString, 0);
-    ASCIIToPkmnStr(str, (u8*)sBadWordAsciiString);
     return ret;
 }
 

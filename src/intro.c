@@ -872,20 +872,13 @@ static const struct CompressedSpriteSheet sFightSceneSpriteSheets[] = {
 	{sScene3_RecoilDust_Gfx,   0x200,  GFXTAG_SCENE3_RECOIL_DUST}
 };
 
-// POTENTIAL UB
-// This array is passed to LoadSpritePalettes in LoadFightSceneSpriteGraphics.
-// LoadSpritePalettes uses a {0} entry to signal end of array.
-// Because such an entry is absent in this case, the function
-// continues reading into the next .rodata section.
 static const struct SpritePalette sFightSceneSpritePalettes[] = {
 	{sGengar_Pal,            PALTAG_GENGAR},
 	{sNidorino_Pal,          PALTAG_NIDORINO},
 	{sScene3_Grass_Pal,      PALTAG_SCENE3_GRASS},
 	{sScene3_Swipe_Pal,      PALTAG_SCENE3_SWIPE},
 	{sScene3_RecoilDust_Pal, PALTAG_SCENE3_RECOIL_DUST},
-#ifdef BUGFIX
     {0}
-#endif
 };
 
 static void VBlankCB_Copyright(void)
@@ -1258,9 +1251,7 @@ static void IntroCB_GF_RevealLogo(struct IntroSequenceData * this)
         if (!IsDma3ManagerBusyWithBgCopy())
         {
             DestroySprite(this->gameFreakLogoArtSprite);
-        #if REVISION >= 1
             GFScene_CreatePresentsSprite();
-        #endif
             this->timer = 0;
             this->state++;
         }
@@ -2104,14 +2095,12 @@ static struct Sprite *GFScene_CreateLogoSprite(void)
     return &gSprites[spriteId];
 }
 
-#if REVISION >= 1
 static void GFScene_CreatePresentsSprite(void)
 {
     int i;
     for (i = 0; i < 2; i++)
         gSprites[CreateSprite(&sSpriteTemplate_Presents, 104 + 32 * i, 108, 5)].oam.tileNum += i * 4;
 }
-#endif
 
 #define tState  data[0]
 #define tTimer  data[1]

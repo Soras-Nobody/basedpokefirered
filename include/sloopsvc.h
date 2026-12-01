@@ -23,7 +23,6 @@ void svc_WriteSector(u8 sector, u8* data);
 void svc_ReplaceSector(u8 sector, u8* data);
 void svc_FinishSave(void);
 u32 svc_CommsAllowedByParentalControls(void);
-u32 svc_BadWordCheck(u8* str);
 void svc_4f(u32 arg);
 u32 svc_50(void);
 void svc_SetSaveBlock2(struct SaveBlock2* saveBlock2);

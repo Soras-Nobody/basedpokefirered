@@ -1543,11 +1543,7 @@ void ply_xxx(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 
 void ply_xwave(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 {
-    u32 wav;
-
-#ifdef UBFIX
-    wav = 0;
-#endif
+    u32 wav = 0;
 
     READ_XCMD_BYTE(wav, 0) // UB: uninitialized variable
     READ_XCMD_BYTE(wav, 1)
@@ -1614,11 +1610,7 @@ void ply_xswee(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track
 
 void ply_xwait(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 {
-    u32 len;
-
-#ifdef UBFIX
-    len = 0;
-#endif
+    u32 len = 0;
 
     READ_XCMD_BYTE(len, 0) // UB: uninitialized variable
     READ_XCMD_BYTE(len, 1)
@@ -1638,11 +1630,7 @@ void ply_xwait(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track
 
 void ply_xcmd_0D(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track)
 {
-    u32 unk;
-
-#ifdef UBFIX
-    unk = 0;
-#endif
+    u32 unk = 0;
 
     READ_XCMD_BYTE(unk, 0) // UB: uninitialized variable
     READ_XCMD_BYTE(unk, 1)

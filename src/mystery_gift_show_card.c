@@ -491,11 +491,11 @@ static void CreateCardSprites(void)
 static void DestroyCardSprites(void)
 {
     u8 i = 0;
-    
+
     // Destroy icon sprite
     if (sWonderCardData->monIconSpriteId != SPRITE_NONE)
         DestroyMonIcon(&gSprites[sWonderCardData->monIconSpriteId]);
-    
+
     // Destroy stamp sprites
     if (sWonderCardData->card.maxStamps != 0 && sWonderCardData->card.type == CARD_TYPE_STAMP)
     {
@@ -504,11 +504,7 @@ static void DestroyCardSprites(void)
             if (sWonderCardData->stampSpriteIds[i][0] != SPRITE_NONE)
             {
                 DestroySprite(&gSprites[sWonderCardData->stampSpriteIds[i][0]]);
-            #ifdef BUGFIX
                 if (sWonderCardData->stampSpriteIds[i][1] != SPRITE_NONE)
-            #else
-                if (sWonderCardData->stampSpriteIds[i][0] != SPRITE_NONE)
-            #endif
                     DestroyMonIcon(&gSprites[sWonderCardData->stampSpriteIds[i][1]]);
             }
         }

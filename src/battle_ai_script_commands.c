@@ -316,11 +316,7 @@ void BattleAI_SetupAIData(void)
     // Decide a random target battlerId in doubles.
     if (gBattleTypeFlags & BATTLE_TYPE_DOUBLE)
     {
-#ifndef BUGFIX
-        gBattlerTarget = (Random() & BIT_FLANK);
-#else
         gBattlerTarget = (Random() & BIT_FLANK) + BATTLE_OPPOSITE(GetBattlerSide(gActiveBattler));
-#endif
 
         if (gAbsentBattlerFlags & gBitTable[gBattlerTarget])
             gBattlerTarget ^= BIT_FLANK;
@@ -463,16 +459,6 @@ static void RecordLastUsedMoveByTarget(void)
 {
     s32 i;
 
-#ifndef BUGFIX // Loops to 8 and divides by 2 instead of looping to 4
-    for (i = 0; i < MAX_MON_MOVES * 2; i++)
-    {
-        if (BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i] == MOVE_NONE)
-        {
-            BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i] = gLastMoves[gBattlerTarget];
-            break;
-        }
-    }
-#else
     for (i = 0; i < MAX_MON_MOVES; i++)
     {
         if (BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i] == gLastMoves[gBattlerTarget])
@@ -484,7 +470,6 @@ static void RecordLastUsedMoveByTarget(void)
             break;
         }
     }
-#endif
 }
 
 // not used
@@ -492,33 +477,18 @@ static void ClearBattlerMoveHistory(u8 battlerId)
 {
     s32 i;
 
-#ifndef BUGFIX // Loops to 8 and divides by 2 instead of looping to 4
-    for (i = 0; i < MAX_MON_MOVES * 2; i++)
-        BATTLE_HISTORY->usedMoves[battlerId >> 1].moves[i] = MOVE_NONE;
-#else
     for (i = 0; i < MAX_MON_MOVES; i++)
         BATTLE_HISTORY->usedMoves[battlerId].moves[i] = MOVE_NONE;
-#endif
 }
 
 void RecordAbilityBattle(u8 battlerId, u8 abilityId)
 {
-#ifndef BUGFIX // Only records one ability for the whole side
-    if (GetBattlerSide(battlerId) == 0)
-        BATTLE_HISTORY->abilities[GET_BATTLER_SIDE(battlerId)] = abilityId;
-#else
     BATTLE_HISTORY->abilities[battlerId] = abilityId;
-#endif
 }
 
 void RecordItemEffectBattle(u8 battlerId, u8 itemEffect)
 {
-#ifndef BUGFIX // Only records one item for the whole side
-    if (GetBattlerSide(battlerId) == 0)
-        BATTLE_HISTORY->itemEffects[GET_BATTLER_SIDE(battlerId)] = itemEffect;
-#else
     BATTLE_HISTORY->itemEffects[battlerId] = itemEffect;
-#endif
 }
 
 static void Cmd_if_random_less_than(void)
@@ -1175,18 +1145,6 @@ static void Cmd_get_ability(void)
     else
         battlerId = gBattlerTarget;
 
-#ifndef BUGFIX // Only considers one ability for the whole side
-    if (GetBattlerSide(battlerId) == AI_TARGET)
-    {
-        u16 side = GET_BATTLER_SIDE(battlerId);
-
-        if (BATTLE_HISTORY->abilities[side] != 0)
-        {
-            AI_THINKING_STRUCT->funcResult = BATTLE_HISTORY->abilities[side];
-            sAIScriptPtr += 2;
-            return;
-        }
-#else
     if (gActiveBattler != battlerId)
     {
         if (BATTLE_HISTORY->abilities[battlerId] != 0)
@@ -1195,7 +1153,6 @@ static void Cmd_get_ability(void)
             sAIScriptPtr += 2;
             return;
         }
-#endif
         // abilities that prevent fleeing.
         if (gBattleMons[battlerId].ability == ABILITY_SHADOW_TAG
         || gBattleMons[battlerId].ability == ABILITY_MAGNET_PULL
@@ -1374,7 +1331,7 @@ static void Cmd_if_status_in_party(void)
     sAIScriptPtr += 10;
 }
 
-// bugged, doesnt return properly. also unused
+// unused
 static void Cmd_if_status_not_in_party(void)
 {
     struct Pokemon *party;
@@ -1401,13 +1358,10 @@ static void Cmd_if_status_not_in_party(void)
         u16 hp = GetMonData(&party[i], MON_DATA_HP);
         u32 status = GetMonData(&party[i], MON_DATA_STATUS);
 
-        // everytime the status is found, the AI's logic jumps further and further past its intended destination. this results in a broken AI macro and is probably why it is unused.
         if (species != SPECIES_NONE && species != SPECIES_EGG && hp != 0 && status == statusToCompareTo)
         {
-            sAIScriptPtr += 10; // doesnt return?
-            #ifdef UBFIX
+            sAIScriptPtr += 10;
             return;
-            #endif
         }
     }
     sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 6);
@@ -1590,15 +1544,6 @@ static void Cmd_if_has_move(void)
         break;
     case AI_TARGET:
     case AI_TARGET_PARTNER:
-#ifndef BUGFIX // Loops to 8 and divides by 2 instead of looping to 4
-        for (i = 0; i < MAX_MON_MOVES * 2; i++)
-        {
-            if (BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i] == *movePtr)
-                break;
-        }
-        if (i == MAX_MON_MOVES * 2)
-            sAIScriptPtr += 8;
-#else
         for (i = 0; i < MAX_MON_MOVES; i++)
         {
             if (BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i] == *movePtr)
@@ -1606,7 +1551,6 @@ static void Cmd_if_has_move(void)
         }
         if (i == MAX_MON_MOVES)
             sAIScriptPtr += 8;
-#endif
         else
             sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 4);
         break;
@@ -1634,15 +1578,6 @@ static void Cmd_if_doesnt_have_move(void)
         break;
     case AI_TARGET:
     case AI_TARGET_PARTNER:
-#ifndef BUGFIX // Loops to 8 and divides by 2 instead of looping to 4
-        for (i = 0; i < MAX_MON_MOVES * 2; i++)
-        {
-            if (BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i] == *movePtr)
-                break;
-        }
-        if (i != 8)
-            sAIScriptPtr += 8;
-#else
         for (i = 0; i < MAX_MON_MOVES; i++)
         {
             if (BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i] == *movePtr)
@@ -1650,7 +1585,6 @@ static void Cmd_if_doesnt_have_move(void)
         }
         if (i != MAX_MON_MOVES)
             sAIScriptPtr += 8;
-#endif
         else
             sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 4);
         break;
@@ -1677,20 +1611,6 @@ static void Cmd_if_has_move_with_effect(void)
         break;
     case AI_TARGET:
     case AI_TARGET_PARTNER:
-/*  3 bugs here:
-    1: loops 8 times instead of 4
-    2: checks attacker's moves instead of AI's moves
-    3: never checks i, so the entire check is useless and there's never a jump
-    bugs 1 and 3 were fixed in emerald, bug 2 was not
-*/
-#ifndef BUGFIX
-        for (i = 0; i < MAX_MON_MOVES * 2; i++)
-        {
-            if (gBattleMons[gBattlerAttacker].moves[i] != 0 && gBattleMoves[BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i]].effect == sAIScriptPtr[2])
-                break;
-        }
-        sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 3);
-#else
         for (i = 0; i < MAX_MON_MOVES; i++)
         {
             if (gBattleMoves[BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i]].effect == sAIScriptPtr[2])
@@ -1700,7 +1620,6 @@ static void Cmd_if_has_move_with_effect(void)
             sAIScriptPtr += 7;
         else
             sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 3);
-#endif
     }
 }
 
@@ -1724,14 +1643,6 @@ static void Cmd_if_doesnt_have_move_with_effect(void)
         break;
     case AI_TARGET:
     case AI_TARGET_PARTNER:
-#ifndef BUGFIX // Same 3 bugs as last function
-        for (i = 0; i < MAX_MON_MOVES * 2; i++)
-        {
-            if (BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i] != 0 && gBattleMoves[BATTLE_HISTORY->usedMoves[gBattlerTarget >> 1].moves[i]].effect == sAIScriptPtr[2])
-                break;
-        }
-        sAIScriptPtr += 7;
-#else
         for (i = 0; i < MAX_MON_MOVES; i++)
         {
             if (BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i] && gBattleMoves[BATTLE_HISTORY->usedMoves[gBattlerTarget].moves[i]].effect == sAIScriptPtr[2])
@@ -1741,7 +1652,6 @@ static void Cmd_if_doesnt_have_move_with_effect(void)
             sAIScriptPtr += 7;
         else
             sAIScriptPtr = T1_READ_PTR(sAIScriptPtr + 3);
-#endif
     }
 }
 
@@ -1841,16 +1751,8 @@ static void Cmd_get_hold_effect(void)
     else
         battlerId = gBattlerTarget;
 
-#ifndef BUGFIX // Only considers one hold effect for the whole side
-    if (GetBattlerSide(battlerId) == B_SIDE_PLAYER)
-    {
-        side = GET_BATTLER_SIDE(battlerId);
-        AI_THINKING_STRUCT->funcResult = BATTLE_HISTORY->itemEffects[side];
-    }
-#else
     if (gActiveBattler != battlerId)
         AI_THINKING_STRUCT->funcResult = BATTLE_HISTORY->itemEffects[battlerId];
-#endif
     else
         AI_THINKING_STRUCT->funcResult = ItemId_GetHoldEffect(gBattleMons[battlerId].item);
 

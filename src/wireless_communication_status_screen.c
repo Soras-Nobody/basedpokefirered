@@ -504,9 +504,7 @@ static bool32 UpdateCommunicationCounts(u32 * groupCounts, u32 * prevGroupCounts
         groupCounts[GROUPTYPE_TOTAL] = groupCounts[GROUPTYPE_TRADE]
                                      + groupCounts[GROUPTYPE_BATTLE]
                                      + groupCounts[GROUPTYPE_UNION]
-                                #if defined(BUGFIX) || REVISION >= 0xA
                                      + groupCounts[GROUPTYPE_TOTAL] // Missing count for activities not in above groups
-                                #endif
                                      ;
 
 #if REVISION >= 0xA
