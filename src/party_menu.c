@@ -68,6 +68,24 @@
 #include "constants/quest_log.h"
 #include "constants/songs.h"
 #include "constants/sound.h"
+#include "pokeball.h"
+
+enum {
+    TAG_POKEBALL = 1200,
+    TAG_POKEBALL_SMALL,
+    TAG_STATUS_ICONS,
+    TAG_GREATBALL,
+    TAG_SAFARIBALL,
+    TAG_ULTRABALL,
+    TAG_MASTERBALL,
+    TAG_NETBALL,
+    TAG_DIVEBALL,
+    TAG_NESTBALL,
+    TAG_REPEATBALL,
+    TAG_TIMERBALL,
+    TAG_LUXURYBALL,
+    TAG_PREMIERBALL,
+};
 
 #define PARTY_PAL_SELECTED     (1 << 0)
 #define PARTY_PAL_FAINTED      (1 << 1)
@@ -2840,14 +2858,14 @@ static void SpriteCB_HeldItem(struct Sprite *sprite)
 static void CreatePartyMonPokeballSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)
 {
     if (GetMonData(mon, MON_DATA_SPECIES) != SPECIES_NONE)
-        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
+        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeballs[ItemIdToBallId(GetMonData(mon, MON_DATA_POKEBALL))], menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
 }
 
 static void CreatePartyMonPokeballSpriteParameterized(u16 species, struct PartyMenuBox *menuBox)
 {
     if (species != SPECIES_NONE)
     {
-        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
+        menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeballs[BALL_POKE], menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
         gSprites[menuBox->pokeballSpriteId].oam.priority = 0;
     }
 }
@@ -2855,7 +2873,7 @@ static void CreatePartyMonPokeballSpriteParameterized(u16 species, struct PartyM
 // For Cancel when Confirm isnt present
 static u8 CreatePokeballButtonSprite(u8 x, u8 y)
 {
-    u8 spriteId = CreateSprite(&sSpriteTemplate_MenuPokeball, x, y, 8);
+    u8 spriteId = CreateSprite(&sSpriteTemplate_MenuPokeballs[BALL_POKE], x, y, 8);
 
     gSprites[spriteId].oam.priority = 2;
     return spriteId;
@@ -2894,9 +2912,26 @@ void SpriteCB_BounceConfirmCancelButton(u8 spriteId, u8 spriteId2, u8 animNum)
 
 static void LoadPartyMenuPokeballGfx(void)
 {
-    LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeball);
+    u8 i;
+    u8 ballId;
+
+    LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballs[BALL_POKE]);
     LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballSmall);
-    LoadCompressedSpritePalette(&sSpritePalette_MenuPokeball);
+    LoadCompressedSpritePalette(&sSpritePalette_MenuPokeballs[BALL_POKE]);
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        if (GetMonData(&gPlayerParty[i], MON_DATA_SPECIES) != SPECIES_NONE)
+        {
+            ballId = ItemIdToBallId(GetMonData(&gPlayerParty[i], MON_DATA_POKEBALL));
+
+            if (ballId != BALL_POKE && GetSpriteTileStartByTag(sSpriteSheet_MenuPokeballs[ballId].tag) == TAG_NONE)
+            {
+                LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballs[ballId]);
+                if (IndexOfSpritePaletteTag(sSpritePalette_MenuPokeballs[ballId].tag) == SPRITE_NONE)
+                    LoadCompressedSpritePalette(&sSpritePalette_MenuPokeballs[ballId]);
+            }
+        }
+    }
 }
 
 static void CreatePartyMonStatusSprite(struct Pokemon *mon, struct PartyMenuBox *menuBox)

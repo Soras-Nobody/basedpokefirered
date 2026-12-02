@@ -1067,11 +1067,22 @@ const u32 gBattleAnimSpritePal_WhiteShadow[] = INCBIN_U32("graphics/battle_anims
 const u32 gPartyMenuBg_Gfx[] = INCBIN_U32("graphics/party_menu/bg.4bpp.lz");
 const u32 gPartyMenuBg_Pal[] = INCBIN_U32("graphics/party_menu/bg.gbapal.lz");
 const u32 gPartyMenuBg_Tilemap[] = INCBIN_U32("graphics/party_menu/bg.bin.lz");
-
 const u32 gPartyMenuPokeball_Gfx[] = INCBIN_U32("graphics/party_menu/pokeball.4bpp.lz");
 const u32 gPartyMenuPokeballSmall_Gfx[] = INCBIN_U32("graphics/party_menu/pokeball_small.4bpp.lz"); //unused
 const u32 gPartyMenuPokeball_Pal[] = INCBIN_U32("graphics/party_menu/pokeball.gbapal.lz");
-
+const u32 gPartyMenuGreatball_Gfx[] = INCBIN_U32("graphics/party_menu/greatball.4bpp.lz");
+const u32 gPartyMenuUltraball_Gfx[] = INCBIN_U32("graphics/party_menu/ultraball.4bpp.lz");
+const u32 gPartyMenuMasterball_Gfx[] = INCBIN_U32("graphics/party_menu/masterball.4bpp.lz");
+const u32 gPartyMenuMasterball_Pal[] = INCBIN_U32("graphics/party_menu/masterball.gbapal.lz");
+const u32 gPartyMenuSafariball_Gfx[] = INCBIN_U32("graphics/party_menu/safariball.4bpp.lz");
+const u32 gPartyMenuSafariball_Pal[] = INCBIN_U32("graphics/party_menu/safariball.gbapal.lz");
+const u32 gPartyMenuNetball_Gfx[] = INCBIN_U32("graphics/party_menu/netball.4bpp.lz");
+const u32 gPartyMenuDiveball_Gfx[] = INCBIN_U32("graphics/party_menu/diveball.4bpp.lz");
+const u32 gPartyMenuNestball_Gfx[] = INCBIN_U32("graphics/party_menu/nestball.4bpp.lz");
+const u32 gPartyMenuRepeatball_Gfx[] = INCBIN_U32("graphics/party_menu/repeatball.4bpp.lz");
+const u32 gPartyMenuTimerball_Gfx[] = INCBIN_U32("graphics/party_menu/timerball.4bpp.lz");
+const u32 gPartyMenuLuxuryball_Gfx[] = INCBIN_U32("graphics/party_menu/luxuryball.4bpp.lz");
+const u32 gPartyMenuPremierball_Gfx[] = INCBIN_U32("graphics/party_menu/premierball.4bpp.lz");
 const u32 gStatusGfx_Icons[] = INCBIN_U32("graphics/interface/status_icons.4bpp.lz");
 const u32 gStatusPal_Icons[] = INCBIN_U32("graphics/interface/status_icons.gbapal.lz");
 

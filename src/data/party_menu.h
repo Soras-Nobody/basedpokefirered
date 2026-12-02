@@ -755,26 +755,161 @@ static const union AnimCmd *const sSpriteAnimTable_MenuPokeball[] =
     sPokeballAnim_Open,
 };
 
-static const struct CompressedSpriteSheet sSpriteSheet_MenuPokeball =
+static const struct CompressedSpriteSheet sSpriteSheet_MenuPokeballs[POKEBALL_COUNT] =
 {
-    gPartyMenuPokeball_Gfx, 0x400, 0x04b0
+    [BALL_POKE]    = {gPartyMenuPokeball_Gfx,    0x400, TAG_POKEBALL},
+    [BALL_GREAT]   = {gPartyMenuGreatball_Gfx,   0x400, TAG_GREATBALL},
+    [BALL_SAFARI]  = {gPartyMenuSafariball_Gfx,  0x400, TAG_SAFARIBALL},
+    [BALL_ULTRA]   = {gPartyMenuUltraball_Gfx,   0x400, TAG_ULTRABALL},
+    [BALL_MASTER]  = {gPartyMenuMasterball_Gfx,  0x400, TAG_MASTERBALL},
+    [BALL_NET]     = {gPartyMenuNetball_Gfx,     0x400, TAG_NETBALL},
+    [BALL_DIVE]    = {gPartyMenuDiveball_Gfx,    0x400, TAG_DIVEBALL},
+    [BALL_NEST]    = {gPartyMenuNestball_Gfx,    0x400, TAG_NESTBALL},
+    [BALL_REPEAT]  = {gPartyMenuRepeatball_Gfx,  0x400, TAG_REPEATBALL},
+    [BALL_TIMER]   = {gPartyMenuTimerball_Gfx,   0x400, TAG_TIMERBALL},
+    [BALL_LUXURY]  = {gPartyMenuLuxuryball_Gfx,  0x400, TAG_LUXURYBALL},
+    [BALL_PREMIER] = {gPartyMenuPremierball_Gfx, 0x400, TAG_PREMIERBALL},
 };
 
-static const struct CompressedSpritePalette sSpritePalette_MenuPokeball =
+static const struct CompressedSpritePalette sSpritePalette_MenuPokeballs[POKEBALL_COUNT] =
 {
-    gPartyMenuPokeball_Pal, 0x04b0
+    [BALL_POKE]    = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_GREAT]   = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_SAFARI]  = {gPartyMenuSafariball_Pal, TAG_SAFARIBALL},
+    [BALL_ULTRA]   = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_MASTER]  = {gPartyMenuMasterball_Pal, TAG_MASTERBALL},
+    [BALL_NET]     = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_DIVE]    = {gPartyMenuMasterball_Pal, TAG_MASTERBALL},
+    [BALL_NEST]    = {gPartyMenuSafariball_Pal, TAG_SAFARIBALL},
+    [BALL_REPEAT]  = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_TIMER]   = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_LUXURY]  = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
+    [BALL_PREMIER] = {gPartyMenuPokeball_Pal,   TAG_POKEBALL},
 };
 
 // Used for the pokeball sprite on each party slot / Cancel button
-static const struct SpriteTemplate sSpriteTemplate_MenuPokeball =
+static const struct SpriteTemplate sSpriteTemplate_MenuPokeballs[POKEBALL_COUNT] =
 {
-    .tileTag = 0x04b0,
-    .paletteTag = 0x04b0,
-    .oam = &sOamData_MenuPokeball,
-    .anims = sSpriteAnimTable_MenuPokeball,
-    .images = NULL,
-    .affineAnims = gDummySpriteAffineAnimTable,
-    .callback = SpriteCallbackDummy,
+    [BALL_POKE] =
+    {
+        .tileTag = TAG_POKEBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_GREAT] =
+    {
+        .tileTag = TAG_GREATBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_SAFARI] =
+    {
+        .tileTag = TAG_SAFARIBALL,
+        .paletteTag = TAG_SAFARIBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_ULTRA] =
+    {
+        .tileTag = TAG_ULTRABALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_MASTER] =
+    {
+        .tileTag = TAG_MASTERBALL,
+        .paletteTag = TAG_MASTERBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_NET] =
+    {
+        .tileTag = TAG_NETBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_DIVE] =
+    {
+        .tileTag = TAG_DIVEBALL,
+        .paletteTag = TAG_MASTERBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_NEST] =
+    {
+        .tileTag = TAG_NESTBALL,
+        .paletteTag = TAG_SAFARIBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_REPEAT] =
+    {
+        .tileTag = TAG_REPEATBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_TIMER] =
+    {
+        .tileTag = TAG_TIMERBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_LUXURY] =
+    {
+        .tileTag = TAG_LUXURYBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
+    [BALL_PREMIER] =
+    {
+        .tileTag = TAG_PREMIERBALL,
+        .paletteTag = TAG_POKEBALL,
+        .oam = &sOamData_MenuPokeball,
+        .anims = sSpriteAnimTable_MenuPokeball,
+        .images = NULL,
+        .affineAnims = gDummySpriteAffineAnimTable,
+        .callback = SpriteCallbackDummy,
+    },
 };
 
 static const struct OamData sOamData_MenuPokeballSmall =
@@ -843,14 +978,14 @@ static const union AnimCmd *const sSpriteAnimTable_MenuPokeballSmall[] =
 
 static const struct CompressedSpriteSheet sSpriteSheet_MenuPokeballSmall =
 {
-    gPartyMenuPokeballSmall_Gfx, 0x0300, 0x04b1
+    gPartyMenuPokeballSmall_Gfx, 0x0300, TAG_POKEBALL_SMALL
 };
 
 // Used for the pokeball sprite next to Cancel and Confirm when both are present, otherwise sSpriteTemplate_MenuPokeball is used
 static const struct SpriteTemplate sSpriteTemplate_MenuPokeballSmall =
 {
-    .tileTag = 1201,
-    .paletteTag = 1200,
+    .tileTag = TAG_POKEBALL_SMALL,
+    .paletteTag = TAG_POKEBALL,
     .oam = &sOamData_MenuPokeballSmall,
     .anims = sSpriteAnimTable_MenuPokeballSmall,
     .images = NULL,
@@ -937,18 +1072,18 @@ static const union AnimCmd *const sSpriteTemplate_StatusCondition[] =
 
 static const struct CompressedSpriteSheet sSpriteSheet_StatusIcons =
 {
-    gStatusGfx_Icons, 0x400, 1202
+    gStatusGfx_Icons, 0x400, TAG_STATUS_ICONS
 };
 
 static const struct CompressedSpritePalette sSpritePalette_StatusIcons =
 {
-    gStatusPal_Icons, 1202
+    gStatusPal_Icons, TAG_STATUS_ICONS
 };
 
 static const struct SpriteTemplate sSpriteTemplate_StatusIcons =
 {
-    .tileTag = 1202,
-    .paletteTag = 1202,
+    .tileTag = TAG_STATUS_ICONS,
+    .paletteTag = TAG_STATUS_ICONS,
     .oam = &sOamData_StatusCondition,
     .anims = sSpriteTemplate_StatusCondition,
     .images = NULL,
