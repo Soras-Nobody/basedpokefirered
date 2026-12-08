@@ -131,7 +131,7 @@ MAKEFLAGS += --no-print-directory
 ALL_BUILDS := firered firered_rev1 firered_switch leafgreen leafgreen_rev1 leafgreen_switch
 ALL_BUILDS += $(ALL_BUILDS:%=%_classic)
 
-RULES_NO_SCAN += clean clean-assets tidy generated clean-generated
+RULES_NO_SCAN += clean clean-assets tidy generated clean-generated everything
 .PHONY: all rom classic $(ALL_BUILDS)
 .PHONY: $(RULES_NO_SCAN)
 
@@ -230,6 +230,11 @@ firered_switch_classic:   ; @$(MAKE) GAME_VERSION=FIRERED GAME_REVISION=10 MODER
 leafgreen_classic:        ; @$(MAKE) GAME_VERSION=LEAFGREEN MODERN=0
 leafgreen_rev1_classic:   ; @$(MAKE) GAME_VERSION=LEAFGREEN GAME_REVISION=1 MODERN=0
 leafgreen_switch_classic: ; @$(MAKE) GAME_VERSION=LEAFGREEN GAME_REVISION=10 MODERN=0
+
+everything:
+	@for b in $(ALL_BUILDS); do \
+		$(MAKE) $$b || exit 1; \
+	done
 
 # Other rules
 include graphics_file_rules.mk
