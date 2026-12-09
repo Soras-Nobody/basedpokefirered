@@ -17,6 +17,8 @@
 #include "text_window.h"
 #include "text_window_graphics.h"
 #include "constants/songs.h"
+#include "pokemon_icon.h"
+#include "battle_interface.h"
 
 enum MainMenuType
 {
@@ -54,7 +56,7 @@ static void Task_UpdateVisualSelection(u8 taskId);
 static void Task_HandleMenuInput(u8 taskId);
 static void Task_ExecuteMainMenuSelection(u8 taskId);
 static void Task_MysteryGiftError(u8 taskId);
-static void Task_ReturnToTileScreen(u8 taskId);
+static void Task_ReturnToTitleScreen(u8 taskId);
 static void MoveWindowByMenuTypeAndCursorPos(u8 menuType, u8 cursorPos);
 static bool8 HandleMenuInput(u8 taskId);
 static void PrintMessageOnWindow4(const u8 *str);
@@ -224,8 +226,8 @@ static void Task_SetWin0BldRegsAndCheckSaveFile(u8 taskId)
     {
         SetGpuReg(REG_OFFSET_WIN0H, 0);
         SetGpuReg(REG_OFFSET_WIN0V, 0);
-        SetGpuReg(REG_OFFSET_WININ, 0x0001);
-        SetGpuReg(REG_OFFSET_WINOUT, 0x0021);
+        SetGpuReg(REG_OFFSET_WININ, 0x0011);
+        SetGpuReg(REG_OFFSET_WINOUT, 0x0031);
         SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN);
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(0, 0));
         SetGpuReg(REG_OFFSET_BLDY, 7);
@@ -309,8 +311,8 @@ static void Task_SetWin0BldRegsNoSaveFileCheck(u8 taskId)
     {
         SetGpuReg(REG_OFFSET_WIN0H, 0);
         SetGpuReg(REG_OFFSET_WIN0V, 0);
-        SetGpuReg(REG_OFFSET_WININ, 0x0001);
-        SetGpuReg(REG_OFFSET_WINOUT, 0x0021);
+        SetGpuReg(REG_OFFSET_WININ, 0x0011);
+        SetGpuReg(REG_OFFSET_WINOUT, 0x0031);
         SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN);
         SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(0, 0));
         SetGpuReg(REG_OFFSET_BLDY, 7);
@@ -329,13 +331,67 @@ static void Task_WaitFadeAndPrintMainMenuText(u8 taskId)
     }
 }
 
+static bool8 sAnimatePartyMonIcons;
+
+static void SpriteCB_MainMenuMonIcon(struct Sprite *sprite)
+{
+    if (sAnimatePartyMonIcons)
+        UpdateMonIconFrame(sprite);
+}
+
+static void CreatePartyMonIcons(void)
+{
+    u8 i;
+
+    LoadMonIconPalettes();
+
+    for (i = 0; i < PARTY_SIZE; i++)
+    {
+        u16 species = GetMonData(&gPlayerParty[i], MON_DATA_SPECIES_OR_EGG);
+
+        if (species != SPECIES_NONE)
+        {
+            s16 x = 40 + 32 * i;
+            u8 spriteId = CreateMonIcon(species, SpriteCB_MainMenuMonIcon, x, 70, 0, GetMonData(&gPlayerParty[i], MON_DATA_PERSONALITY), FALSE);
+
+            gSprites[spriteId].oam.priority = 0;
+            gSprites[spriteId].invisible = TRUE;
+            SetPartyHPBarSprite(&gSprites[spriteId], 4 - GetHPBarLevel(GetMonData(&gPlayerParty[i], MON_DATA_HP), GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP)));
+        }
+    }
+}
+
+static void ShowPartyMonIcons(void)
+{
+    u8 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_MainMenuMonIcon)
+            gSprites[i].invisible = FALSE;
+    }
+}
+
+static void DestroyPartyMonIcons(void)
+{
+    u8 i;
+
+    for (i = 0; i < MAX_SPRITES; i++)
+    {
+        if (gSprites[i].inUse && gSprites[i].callback == SpriteCB_MainMenuMonIcon)
+            DestroyMonIcon(&gSprites[i]);
+    }
+
+    FreeMonIconPalettes();
+}
+
 static void Task_PrintMainMenuText(u8 taskId)
 {
     u16 pal;
     SetGpuReg(REG_OFFSET_WIN0H, 0);
     SetGpuReg(REG_OFFSET_WIN0V, 0);
-    SetGpuReg(REG_OFFSET_WININ, 0x0001);
-    SetGpuReg(REG_OFFSET_WINOUT, 0x0021);
+    SetGpuReg(REG_OFFSET_WININ, 0x0011);
+    SetGpuReg(REG_OFFSET_WINOUT, 0x0031);
     SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ | BLDCNT_TGT1_BD | BLDCNT_EFFECT_DARKEN);
     SetGpuReg(REG_OFFSET_BLDALPHA, BLDALPHA_BLEND(0, 0));
     SetGpuReg(REG_OFFSET_BLDY, 7);
@@ -366,6 +422,8 @@ static void Task_PrintMainMenuText(u8 taskId)
         PutWindowTilemap(MAIN_MENU_WINDOW_NEWGAME);
         CopyWindowToVram(MAIN_MENU_WINDOW_CONTINUE, COPYWIN_GFX);
         CopyWindowToVram(MAIN_MENU_WINDOW_NEWGAME, COPYWIN_FULL);
+        if(FlagGet(FLAG_SYS_POKEMON_GET))
+            CreatePartyMonIcons();
         break;
     case MAIN_MENU_MYSTERYGIFT:
         FillWindowPixelBuffer(MAIN_MENU_WINDOW_CONTINUE, PIXEL_FILL(10));
@@ -385,6 +443,8 @@ static void Task_PrintMainMenuText(u8 taskId)
         CopyWindowToVram(MAIN_MENU_WINDOW_CONTINUE, COPYWIN_GFX);
         CopyWindowToVram(MAIN_MENU_WINDOW_NEWGAME, COPYWIN_GFX);
         CopyWindowToVram(MAIN_MENU_WINDOW_MYSTERYGIFT, COPYWIN_FULL);
+        if(FlagGet(FLAG_SYS_POKEMON_GET))
+            CreatePartyMonIcons();
         break;
     }
     gTasks[taskId].func = Task_WaitDma3AndFadeIn;
@@ -396,6 +456,8 @@ static void Task_WaitDma3AndFadeIn(u8 taskId)
     {
         gTasks[taskId].func = Task_UpdateVisualSelection;
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, 0xFFFF);
+        if (gTasks[taskId].tMenuType != MAIN_MENU_NEWGAME && FlagGet(FLAG_SYS_POKEMON_GET))
+            ShowPartyMonIcons();
         ShowBg(0);
         SetVBlankCallback(VBlankCB_MainMenu);
     }
@@ -404,6 +466,8 @@ static void Task_WaitDma3AndFadeIn(u8 taskId)
 static void Task_UpdateVisualSelection(u8 taskId)
 {
     MoveWindowByMenuTypeAndCursorPos(gTasks[taskId].tMenuType, gTasks[taskId].tCursorPos);
+    if (gTasks[taskId].tMenuType != MAIN_MENU_NEWGAME && FlagGet(FLAG_SYS_POKEMON_GET))
+        sAnimatePartyMonIcons = (gTasks[taskId].tCursorPos == 0);
     gTasks[taskId].func = Task_HandleMenuInput;
 }
 
@@ -495,6 +559,8 @@ static void Task_MysteryGiftError(u8 taskId)
     switch (gTasks[taskId].tMGErrorMsgState)
     {
     case 0:
+        if(FlagGet(FLAG_SYS_POKEMON_GET))
+            DestroyPartyMonIcons();
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 30, 20);
         if (gTasks[taskId].tMGErrorType == 1)
             PrintMessageOnWindow4(gText_WirelessNotConnected);
@@ -516,13 +582,13 @@ static void Task_MysteryGiftError(u8 taskId)
         {
             PlaySE(SE_SELECT);
             BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
-            gTasks[taskId].func = Task_ReturnToTileScreen;
+            gTasks[taskId].func = Task_ReturnToTitleScreen;
         }
         break;
     }
 }
 
-static void Task_ReturnToTileScreen(u8 taskId)
+static void Task_ReturnToTitleScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
@@ -580,7 +646,7 @@ static bool8 HandleMenuInput(u8 taskId)
         BeginNormalPaletteFade(PALETTES_ALL, 0, 0, 16, RGB_BLACK);
         SetGpuReg(REG_OFFSET_WIN0H, WIN_RANGE(0, 240));
         SetGpuReg(REG_OFFSET_WIN0V, WIN_RANGE(0, 160));
-        gTasks[taskId].func = Task_ReturnToTileScreen;
+        gTasks[taskId].func = Task_ReturnToTitleScreen;
     }
     else if (JOY_NEW(DPAD_UP) && gTasks[taskId].tCursorPos > 0)
     {
@@ -625,7 +691,7 @@ static void PrintPlayerName(void)
     for (i = 0; i < PLAYER_NAME_LENGTH; i++)
         *ptr++ = gSaveBlock2Ptr->playerName[i];
     *ptr = EOS;
-    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 62, 18, sTextColor2, -1, name);
+    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 56, 18, sTextColor2, -1, name);
 }
 
 static void PrintPlayTime(void)
@@ -637,42 +703,45 @@ static void PrintPlayTime(void)
     ptr = ConvertIntToDecimalStringN(strbuf, gSaveBlock2Ptr->playTimeHours, STR_CONV_MODE_LEFT_ALIGN, 3);
     *ptr++ = CHAR_COLON;
     ConvertIntToDecimalStringN(ptr, gSaveBlock2Ptr->playTimeMinutes, STR_CONV_MODE_LEADING_ZEROS, 2);
-    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 62, 34, sTextColor2, -1, strbuf);
+    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 56, 34, sTextColor2, -1, strbuf);
 }
 
 static void PrintDexCount(void)
 {
-    u8 strbuf[30];
-    u8 *ptr;
-    u16 dexcount;
     if (FlagGet(FLAG_SYS_POKEDEX_GET) == TRUE)
     {
+        u8 strbuf[30];
+        u8 *ptr;
+        u16 dexcount;
         if (IsNationalPokedexEnabled())
             dexcount = GetNationalPokedexCount(FLAG_GET_CAUGHT);
         else
             dexcount = GetKantoPokedexCount(FLAG_GET_CAUGHT);
-        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 2, 50, sTextColor2, -1, gText_Pokedex);
+        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 119, 18, sTextColor2, -1, gText_Pokedex);
         ptr = ConvertIntToDecimalStringN(strbuf, dexcount, STR_CONV_MODE_LEFT_ALIGN, 3);
         StringAppend(ptr, gTextJPDummy_Hiki);
-        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 62, 50, sTextColor2, -1, strbuf);
+        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 173, 18, sTextColor2, -1, strbuf);
     }
 }
 
 static void PrintBadgeCount(void)
 {
-    u8 strbuf[30];
-    u8 *ptr;
-    u32 flagId;
-    u8 nbadges = 0;
-    for (flagId = FLAG_BADGE01_GET; flagId < FLAG_BADGE01_GET + 8; flagId++)
+    if (FlagGet(FLAG_BADGE01_GET) == TRUE)
     {
-        if (FlagGet(flagId))
-            nbadges++;
+        u8 strbuf[30];
+        u8 *ptr;
+        u32 flagId;
+        u8 nbadges = 1;
+        for (flagId = FLAG_BADGE02_GET; flagId < FLAG_BADGE02_GET + 7; flagId++)
+        {
+            if (FlagGet(flagId))
+                nbadges++;
+        }
+        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 119, 34, sTextColor2, -1, gText_Badges);
+        ptr = ConvertIntToDecimalStringN(strbuf, nbadges, STR_CONV_MODE_LEADING_ZEROS, 1);
+        StringAppend(ptr, gTextJPDummy_Ko);
+        AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 173, 34, sTextColor2, -1, strbuf);
     }
-    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 2, 66, sTextColor2, -1, gText_Badges);
-    ptr = ConvertIntToDecimalStringN(strbuf, nbadges, STR_CONV_MODE_LEADING_ZEROS, 1);
-    StringAppend(ptr, gTextJPDummy_Ko);
-    AddTextPrinterParameterized3(MAIN_MENU_WINDOW_CONTINUE, FONT_NORMAL, 62, 66, sTextColor2, -1, strbuf);
 }
 
 static void LoadUserFrameToBg(u8 bgId)
