@@ -4459,6 +4459,125 @@ static bool8 ExecuteTableBasedItemEffect_(u8 partyMonIndex, u16 item, u8 monMove
         return ExecuteTableBasedItemEffect(&gPlayerParty[partyMonIndex], item, partyMonIndex, monMoveIndex);
 }
 
+static void SpriteCB_PartyBallMosaicOut(struct Sprite *sprite)
+{
+    sprite->data[0] += sprite->data[1];
+    if (sprite->data[0] > 10)
+        sprite->data[0] = 10;
+    SetGpuReg(REG_OFFSET_MOSAIC, (sprite->data[0] << 12) | (sprite->data[0] << 8));
+    if (sprite->data[0] >= 10)
+        sprite->callback = SpriteCallbackDummy;
+}
+
+static void SpriteCB_PartyBallMosaicIn(struct Sprite *sprite)
+{
+    sprite->data[0] -= sprite->data[1];
+    if (sprite->data[0] < 0)
+        sprite->data[0] = 0;
+    SetGpuReg(REG_OFFSET_MOSAIC, (sprite->data[0] << 12) | (sprite->data[0] << 8));
+    if (sprite->data[0] <= 0)
+    {
+        sprite->oam.mosaic = FALSE;
+        sprite->callback = SpriteCallbackDummy;
+    }
+}
+
+static void Task_BallMosaicSwitch(u8 taskId)
+{
+    struct PartyMenuBox *menuBox = &sPartyMenuBoxes[gPartyMenu.slotId];
+    struct Sprite *sprite = &gSprites[menuBox->pokeballSpriteId];
+
+    switch (gTasks[taskId].data[0])
+    {
+    case 0:
+        sprite->oam.mosaic = TRUE;
+        sprite->data[0] = 0;
+        sprite->data[1] = 1;
+        sprite->callback = SpriteCB_PartyBallMosaicOut;
+        gTasks[taskId].data[0]++;
+        break;
+    case 1:
+        if (sprite->callback == SpriteCallbackDummy)
+        {
+            u8 ballId = ItemIdToBallId(GetMonData(&gPlayerParty[gPartyMenu.slotId], MON_DATA_POKEBALL));
+
+            if (GetSpriteTileStartByTag(sSpriteSheet_MenuPokeballs[ballId].tag) == TAG_NONE)
+                LoadCompressedSpriteSheet(&sSpriteSheet_MenuPokeballs[ballId]);
+            if (IndexOfSpritePaletteTag(sSpritePalette_MenuPokeballs[ballId].tag) == SPRITE_NONE)
+                LoadCompressedSpritePalette(&sSpritePalette_MenuPokeballs[ballId]);
+
+            DestroySprite(sprite);
+            menuBox->pokeballSpriteId = CreateSprite(&sSpriteTemplate_MenuPokeballs[ballId], menuBox->spriteCoords[6], menuBox->spriteCoords[7], 8);
+            StartSpriteAnim(&gSprites[menuBox->pokeballSpriteId], 1);
+
+            sprite = &gSprites[menuBox->pokeballSpriteId];
+            sprite->oam.mosaic = TRUE;
+            sprite->data[0] = 10;
+            sprite->data[1] = 1;
+            sprite->callback = SpriteCB_PartyBallMosaicIn;
+            gTasks[taskId].data[0]++;
+        }
+        break;
+    case 2:
+        if (!sprite->oam.mosaic)
+        {
+            CopyItemName(gSpecialVar_ItemId, gStringVar1);
+            CopyItemName(gTasks[taskId].data[1], gStringVar2);
+            StringExpandPlaceholders(gStringVar4, sText_SwitchPkmnPkbl);
+            DisplayPartyMenuMessage(gStringVar4, TRUE);
+            ScheduleBgCopyTilemapToVram(2);
+            gTasks[taskId].func = Task_ClosePartyMenuAfterText;
+        }
+        break;
+    }
+}
+
+void ItemUseCB_PokeballEtcStep(u8 taskId, TaskFunc func)
+{
+    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
+
+    gPartyMenuUseExitCallback = TRUE;
+    gTasks[taskId].data[0] = 0;
+    gTasks[taskId].data[1] = GetMonData(mon, MON_DATA_POKEBALL);
+    PlaySE(SE_BALL_TRADE);
+    SetMonData(mon, MON_DATA_POKEBALL, &gSpecialVar_ItemId);
+    gTasks[taskId].func = Task_BallMosaicSwitch;
+}
+
+void ItemUseCB_PokeballEtc(u8 taskId, TaskFunc func)
+{
+    struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
+    u16 oldBall = GetMonData(mon, MON_DATA_POKEBALL);
+    u16 newBall = gSpecialVar_ItemId;
+
+    PlaySE(SE_SELECT);
+    RemoveBagItem(newBall, 1);
+    if (oldBall == newBall)
+    {
+        gPartyMenuUseExitCallback = FALSE;
+        AddBagItem(newBall, 1);
+        DisplayPartyMenuMessage(gText_WontHaveEffect, TRUE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = func;
+    }
+    else if (AddBagItem(oldBall, 1) == FALSE)
+    {
+        gPartyMenuUseExitCallback = FALSE;
+        AddBagItem(newBall, 1);
+        GetMonNickname(mon, gStringVar1);
+        CopyItemName(oldBall, gStringVar2);
+        StringExpandPlaceholders(gStringVar4, sText_BagFullCouldNotSwitchPkmnPkbl);
+        DisplayPartyMenuMessage(gStringVar4, TRUE);
+        ScheduleBgCopyTilemapToVram(2);
+        gTasks[taskId].func = func;
+    }
+    else
+    {
+        Task_DoUseItemAnim(taskId);
+        gItemUseCB = ItemUseCB_PokeballEtcStep;
+    }
+}
+
 void ItemUseCB_Medicine(u8 taskId, TaskFunc func)
 {
     u16 hp;

@@ -734,6 +734,12 @@ void Task_ItemUse_CloseMessageBoxAndReturnToField_VsSeeker(u8 taskId)
     Task_ItemUse_CloseMessageBoxAndReturnToField(taskId);
 }
 
+void FieldUseFunc_PokeBallEtc(u8 taskId)
+{
+    gItemUseCB = ItemUseCB_PokeballEtc;
+    DoSetUpItemUseCallback(taskId);
+}
+
 void BattleUseFunc_PokeBallEtc(u8 taskId)
 {
     if (!IsPlayerPartyAndPokemonStorageFull())

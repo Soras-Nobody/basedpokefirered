@@ -125,7 +125,7 @@ static void SetUpUseItemAnim_Normal(struct PokemonSpecialAnim * ptr)
     {
     case PSA_ITEM_ANIM_TYPE_DEFAULT:
     case PSA_ITEM_ANIM_TYPE_POTION:
-    case PSA_ITEM_ANIM_TYPE_UNUSED2:
+    case PSA_ITEM_ANIM_TYPE_POKEBALLS:
         taskId = CreateTask(Task_UseItem_Normal, 0);
         break;
     case PSA_ITEM_ANIM_TYPE_TMHM:
@@ -620,6 +620,11 @@ static u16 GetAnimTypeByItemId(u16 itemId)
     if (itemId >= ITEM_TM01 && itemId <= ITEM_HM08)
     {
         return PSA_ITEM_ANIM_TYPE_TMHM;
+    }
+
+    if (itemId >= ITEM_MASTER_BALL && itemId <= ITEM_PREMIER_BALL)
+    {
+        return PSA_ITEM_ANIM_TYPE_POKEBALLS;
     }
 
     return PSA_ITEM_ANIM_TYPE_DEFAULT;

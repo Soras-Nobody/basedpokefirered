@@ -1333,3 +1333,5 @@ const u8 gText_Receive[] = _("RECEIVE");
 const u8 gText_Send[] = _("SEND");
 const u8 gText_Toss[] = _("TOSS");
 const u8 gText_DelAllCancelOk[] = _("DEL. ALL{CLEAR_TO 0x57}CANCEL{CLEAR_TO 0xA4}OK");
+const u8 sText_BagFullCouldNotSwitchPkmnPkbl[] = _("The BAG is full. {STR_VAR_1}'s\n{STR_VAR_2} could not be switched.{PAUSE_UNTIL_PRESS}");
+const u8 sText_SwitchPkmnPkbl[] = _("The {STR_VAR_2} was taken and\nswitched with a {STR_VAR_1}.{PAUSE_UNTIL_PRESS}");

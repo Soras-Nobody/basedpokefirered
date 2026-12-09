@@ -941,7 +941,10 @@ static void Task_ItemUseOnMonAnim(u8 taskId)
         if (tTimer > 20)
         {
             tTimer = 0;
-            PlaySE(SE_M_SWAGGER2);
+            if (PSA_GetAnimType() == PSA_ITEM_ANIM_TYPE_POKEBALLS)
+                PlaySE(SE_BALL_BOUNCE_4);
+            else
+                PlaySE(SE_M_SWAGGER2);
             sprite->invisible = FALSE;
             if (!tSuppressDots)
                 LoadOutwardSpiralDotsGfx();
@@ -957,7 +960,10 @@ static void Task_ItemUseOnMonAnim(u8 taskId)
             StartSpriteAffineAnim(sprite, tCloseness);
             BeginNormalPaletteFade(0x10000 << IndexOfSpritePaletteTag(1), -2, 0, 12, tBlendColor);
             tState = 2;
-            PlaySE(SE_M_MILK_DRINK);
+            if (PSA_GetAnimType() == PSA_ITEM_ANIM_TYPE_POKEBALLS)
+                PlaySE(SE_BALL_THROW);
+            else
+                PlaySE(SE_M_MILK_DRINK);
         }
         break;
     case 2:
@@ -976,7 +982,12 @@ static void Task_ItemUseOnMonAnim(u8 taskId)
             if (!tSuppressDots)
                 CreateSprites_UseItem_OutwardSpiralDots(taskId, data, sprite);
             if (tData7 == 0)
-                PlaySE(SE_M_REVERSAL);
+            {
+                if (PSA_GetAnimType() == PSA_ITEM_ANIM_TYPE_POKEBALLS)
+                    PlaySE(SE_BALL_OPEN);
+                else
+                    PlaySE(SE_M_REVERSAL);
+            }
             tData7++;
             if (tData7 > 2)
                 tState = 4;
