@@ -82,6 +82,7 @@
 #define abs(x) (((x) < 0) ? -(x) : (x))
 #endif
 
+// Used in cases where division by 0 can occur in the retail version.
 #define SAFE_DIV(a, b) ((b) ? (a) / (b) : 0)
 
 // Extracts the upper 16 bits of a 32-bit number
