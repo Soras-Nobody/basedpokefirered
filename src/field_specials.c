@@ -2553,3 +2553,16 @@ static void Task_WingFlapSound(u8 taskId)
     if (data[0] == gSpecialVar_0x8004 - 1)
         DestroyTask(taskId);
 }
+
+u8 CountPartyHealableMons(void)
+{
+    u8 partyCount = CalculatePlayerPartyCount();
+    u8 i, count;
+
+    for (i = 0, count = 0; i < partyCount; i++)
+    {
+        if (!GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG) && (GetMonData(&gPlayerParty[i], MON_DATA_STATUS) != STATUS1_NONE || GetMonData(&gPlayerParty[i], MON_DATA_HP) < GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP)))
+            count++;
+    }
+    return count;
+}

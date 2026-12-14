@@ -1360,3 +1360,7 @@ Text_TestMsg::
 	.include "data/text/save.inc"
 	.include "data/text/new_game_intro.inc"
 	.include "data/text/pokedude.inc"
+
+Text_LooksLikeYourPkmn::
+	.string "Looks like your POKéMON are healthy\n"
+	.string "already!$"

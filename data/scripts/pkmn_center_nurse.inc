@@ -4,12 +4,14 @@ EventScript_PkmnCenterNurse::
 	waitmessage
 	multichoice 19, 8, MULTICHOICE_YES_NO, FALSE | (TRUE << 1)
 	switch VAR_RESULT
-	case 0, EventScript_PkmnCenterNurse_HealPkmn
-	case 1 EventScript_PkmnCenterNurse_Goodbye
+	case 0, EventScript_PkmnCenterNurse_TryHealPkmn
+	case 1, EventScript_PkmnCenterNurse_Goodbye
 	case SCR_MENU_CANCEL, EventScript_PkmnCenterNurse_Goodbye
 	end
 
-EventScript_PkmnCenterNurse_HealPkmn::
+EventScript_PkmnCenterNurse_TryHealPkmn::
+	specialvar VAR_RESULT, CountPartyHealableMons
+	goto_if_eq VAR_RESULT, FALSE, EventScript_PkmnCenterNurse_PkmnHealthy
 	incrementgamestat GAME_STAT_USED_POKECENTER
 	message Text_TakeYourPkmnForFewSeconds
 	waitmessage
@@ -64,3 +66,7 @@ Movement_Bow::
 	nurse_joy_bow
 	delay_4
 	step_end
+
+EventScript_PkmnCenterNurse_PkmnHealthy::
+	msgbox Text_LooksLikeYourPkmn
+	return
