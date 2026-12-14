@@ -2561,8 +2561,25 @@ u8 CountPartyHealableMons(void)
 
     for (i = 0, count = 0; i < partyCount; i++)
     {
-        if (!GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG) && (GetMonData(&gPlayerParty[i], MON_DATA_STATUS) != STATUS1_NONE || GetMonData(&gPlayerParty[i], MON_DATA_HP) < GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP)))
-            count++;
+        if (!GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG))
+        {
+            if (GetMonData(&gPlayerParty[i], MON_DATA_STATUS) != STATUS1_NONE || GetMonData(&gPlayerParty[i], MON_DATA_HP) < GetMonData(&gPlayerParty[i], MON_DATA_MAX_HP))
+                count++;
+            else
+            {
+                u8 ppBonuses = GetMonData(&gPlayerParty[i], MON_DATA_PP_BONUSES);
+                u8 j;
+                for (j = 0; j < MAX_MON_MOVES; j++)
+                {
+                    u16 move = GetMonData(&gPlayerParty[i], MON_DATA_MOVE1 + j);
+                    if (move != MOVE_NONE && GetMonData(&gPlayerParty[i], MON_DATA_PP1 + j) != CalculatePPWithBonus(move, ppBonuses, j))
+                    {
+                        count++;
+                        break;
+                    }
+                }
+            }
+        }
     }
     return count;
 }
