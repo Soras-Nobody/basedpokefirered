@@ -484,6 +484,8 @@ static void Task_ExecuteMainMenuSelection(u8 taskId)
     s32 menuAction;
     if (!gPaletteFade.active)
     {
+        if (gTasks[taskId].tMenuType != MAIN_MENU_NEWGAME && FlagGet(FLAG_SYS_POKEMON_GET))
+            DestroyPartyMonIcons();
         switch (gTasks[taskId].tMenuType)
         {
         default:
@@ -559,8 +561,6 @@ static void Task_MysteryGiftError(u8 taskId)
     switch (gTasks[taskId].tMGErrorMsgState)
     {
     case 0:
-        if(FlagGet(FLAG_SYS_POKEMON_GET))
-            DestroyPartyMonIcons();
         FillBgTilemapBufferRect_Palette0(0, 0, 0, 0, 30, 20);
         if (gTasks[taskId].tMGErrorType == 1)
             PrintMessageOnWindow4(gText_WirelessNotConnected);
@@ -592,6 +592,8 @@ static void Task_ReturnToTitleScreen(u8 taskId)
 {
     if (!gPaletteFade.active)
     {
+        if (gTasks[taskId].tMenuType != MAIN_MENU_NEWGAME && FlagGet(FLAG_SYS_POKEMON_GET))
+            DestroyPartyMonIcons();
         SetMainCallback2(CB2_InitTitleScreen);
         DestroyTask(taskId);
     }
